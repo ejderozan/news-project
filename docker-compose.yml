@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 1. Parça: Veritabanı
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=haberdb
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+
+  # 2. Parça: Django (Backend)
+  web:
+    build: ./backend
+    restart: always  # <-- Bu satırı ekliyoruz
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - chrome
+
+  # 3. Parça: Selenium (Tarayıcı)
+  chrome:
+    image: selenium/standalone-chrome:latest
+    ports:
+      - "4444:4444"
+    shm_size: '2gb'
+  frontend:
+    build: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - CHOKIDAR_USEPOLLING=true  
